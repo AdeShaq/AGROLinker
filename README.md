@@ -43,7 +43,7 @@ It works on desktop too:
 
 This is a **hackathon prototype**.
 
-- Sign-up and sign-in are real (Firebase Authentication).
+- Sign-up, sign-in and profile photos are real (Firebase Authentication and Storage).
 - Helpers, jobs, messages, reviews and wallet figures use **sample data** (`src/lib/data.ts`), so the marketplace can be explored end to end without a backend.
 - **AI matching** is designed but not yet wired into a screen: a Genkit flow (`src/ai/flows/improve-matching.ts`) that uses Gemini to suggest the best helpers for a request from its task type, location and description, and explains why.
 - The USSD code and SMS alerts in `docs/blueprint.md` are planned (Africa's Talking), not live.
@@ -52,7 +52,7 @@ This is a **hackathon prototype**.
 
 - [Next.js 15](https://nextjs.org) (App Router) and React, TypeScript
 - Tailwind CSS with [shadcn/ui](https://ui.shadcn.com) components (Radix UI), lucide icons
-- Firebase Authentication
+- Firebase Authentication and Storage
 - [Genkit](https://firebase.google.com/docs/genkit) with Google Gemini, for the matching flow
 - React Hook Form and Zod for forms
 - Deployed on Vercel
