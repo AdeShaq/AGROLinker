@@ -6,7 +6,7 @@ Farming runs on sudden, short jobs: a harvest that can't wait, a truck of maize 
 
 Built for the **GOMYCODE × Africa's Talking hackathon** (Lagos, 2025), where it placed **4th of 15**.
 
-**Live:** LIVE_URL_PLACEHOLDER
+**Live:** [agrolinker-ng.vercel.app](https://agrolinker-ng.vercel.app)
 
 ![AgroLinker on a phone: farmer dashboard, helper job feed, posting a request, and search](docs/screenshots/overview.webp)
 
