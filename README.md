@@ -21,7 +21,7 @@ Built for the **GOMYCODE × Africa's Talking hackathon** (Lagos, 2025), where it
 - **Availability toggle:** show farmers whether you're free to take work.
 
 **For everyone**
-- Email sign-up and sign-in (Firebase Authentication), with onboarding and a farmer/helper role.
+- Email sign-up and sign-in, with onboarding and a farmer/helper role.
 - Search across jobs, helpers and farmers, with filters.
 - In-app messages.
 - Profiles with ratings, job history, reviews, a wallet view, and notification, privacy and settings pages.
@@ -41,56 +41,14 @@ It works on desktop too:
 
 ## Status
 
-This is a **hackathon prototype**.
-
-- Sign-up, sign-in and profile photos are real (Firebase Authentication and Storage).
-- Helpers, jobs, messages, reviews and wallet figures use **sample data** (`src/lib/data.ts`), so the marketplace can be explored end to end without a backend.
-- **AI matching** is designed but not yet wired into a screen: a Genkit flow (`src/ai/flows/improve-matching.ts`) that uses Gemini to suggest the best helpers for a request from its task type, location and description, and explains why.
-- The USSD code and SMS alerts in `docs/blueprint.md` are planned (Africa's Talking), not live.
+A hackathon prototype. Sign-up, sign-in and profile photos work for real. The marketplace (helpers, jobs, messages, reviews and wallet) runs on sample data so the whole journey can be explored. AI-powered helper matching and USSD/SMS access are designed and planned for the next version.
 
 ## Built with
 
-- [Next.js 15](https://nextjs.org) (App Router) and React, TypeScript
-- Tailwind CSS with [shadcn/ui](https://ui.shadcn.com) components (Radix UI), lucide icons
-- Firebase Authentication and Storage
-- [Genkit](https://firebase.google.com/docs/genkit) with Google Gemini, for the matching flow
-- React Hook Form and Zod for forms
-- Deployed on Vercel
+Next.js, React, TypeScript, Tailwind CSS and Firebase.
 
-## Run it locally
+## Rights
 
-Needs Node.js 20 or newer.
+© Shadrach Adejare ([XENODESIGNS](https://xenodesigns-portfolio.vercel.app)). All rights reserved.
 
-```bash
-npm install
-cp .env.example .env    # then fill in your Firebase web app config and a Gemini API key
-npm run dev             # http://localhost:9002
-```
-
-`.env` holds:
-
-| Variable | What it is |
-| --- | --- |
-| `NEXT_PUBLIC_FIREBASE_*` | Your Firebase web app config (Project settings → Your apps). Safe to expose in the browser. |
-| `GEMINI_API_KEY` | A Google AI Studio key for the matching flow. **Secret: never commit it.** |
-
-To sign in on a deployed copy, add its domain under Firebase Console → Authentication → Settings → Authorized domains.
-
-Other scripts: `npm run build`, `npm start`, `npm run typecheck`, `npm run genkit:dev` (Genkit developer UI for the AI flow).
-
-## Project structure
-
-```
-src/
-  app/            routes: onboarding, login, and the signed-in app (dashboard, post, search, chat, profile)
-  components/     UI components (shadcn/ui based)
-  context/        UserContext: auth state and the current user
-  ai/             Genkit setup and the helper-matching flow
-  lib/            Firebase client, sample data, types, helpers
-docs/blueprint.md the original product blueprint
-functions/        Firebase Cloud Functions (scaffold)
-```
-
-## Author
-
-Built by **Shadrach Adejare** ([XENODESIGNS](https://xenodesigns-portfolio.vercel.app), [GitHub](https://github.com/AdeShaq)).
+This repository is shared so the work can be seen. It is not open source: the code, design and content may not be copied, modified, redistributed or deployed, in whole or in part, without written permission. For enquiries, email xenodesigns1@gmail.com.
