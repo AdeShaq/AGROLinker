@@ -84,7 +84,7 @@ export default function NotificationsPage() {
                     <p className="text-sm text-gray-300">
                         <span className="font-bold text-white">{notification.user.name}</span>
                         {' '}{notification.text}{' '}
-                        {notification.job && <span className="font-semibold text-green-400">"{notification.job}"</span>}
+                        {notification.job && <span className="font-semibold text-green-400">&quot;{notification.job}&quot;</span>}
                         {' '}{notification.status}
                     </p>
                     <p className="text-xs text-gray-500 mt-1">{notification.time}</p>

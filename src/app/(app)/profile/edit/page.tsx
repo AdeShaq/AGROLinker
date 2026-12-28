@@ -9,28 +9,36 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Switch } from '@/components/ui/switch';
-import type { Skill } from '@/lib/types';
+import type { Skill, User as AppUser } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { uploadProfileImage } from "@/lib/uploadProfileImage";
 
 export default function EditProfilePage() {
-    const { currentUser, updateUser, setCurrentUser } = useUser();
+    const { currentUser } = useUser();
+
+    if (!currentUser) return null;
+
+    return <EditProfileForm user={currentUser} />;
+}
+
+function EditProfileForm({ user }: { user: AppUser }) {
+    const { updateUser, setCurrentUser } = useUser();
     const router = useRouter();
 
-    const [name, setName] = useState(currentUser.name);
-    const [phone, setPhone] = useState(currentUser.phone);
-    const [lga, setLga] = useState(currentUser.lga);
-    const [isAvailable, setIsAvailable] = useState(currentUser.isAvailable);
-    const [skills, setSkills] = useState(currentUser.skills || []);
+    const [name, setName] = useState(user.name);
+    const [phone, setPhone] = useState(user.phone);
+    const [lga, setLga] = useState(user.lga);
+    const [isAvailable, setIsAvailable] = useState(user.isAvailable);
+    const [skills, setSkills] = useState(user.skills || []);
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        setName(currentUser.name);
-        setPhone(currentUser.phone);
-        setLga(currentUser.lga);
-        setIsAvailable(currentUser.isAvailable);
-        setSkills(currentUser.skills || []);
-    }, [currentUser]);
+        setName(user.name);
+        setPhone(user.phone);
+        setLga(user.lga);
+        setIsAvailable(user.isAvailable);
+        setSkills(user.skills || []);
+    }, [user]);
 
     const handleSkillToggle = (skill: Skill) => {
         setSkills(prevSkills => 
@@ -42,7 +50,7 @@ export default function EditProfilePage() {
 
     const handleSaveChanges = (e: React.FormEvent) => {
         e.preventDefault();
-        updateUser(currentUser.id, {
+        updateUser(user.id, {
             name,
             phone,
             lga,
@@ -72,8 +80,8 @@ export default function EditProfilePage() {
         try {
             const url = await uploadProfileImage(file);
             alert("Profile image updated!");
-            setCurrentUser((prev: any) => ({ ...prev, avatar: url }));
-            updateUser(currentUser.id, { avatar: url });
+            setCurrentUser({ ...user, avatar: url });
+            updateUser(user.id, { avatar: url });
         } catch (err) {
             alert("Error uploading image");
         }
@@ -95,8 +103,8 @@ export default function EditProfilePage() {
         <div className="flex flex-col items-center space-y-4">
             <div className="relative">
                 <Avatar className="h-24 w-24">
-                    <AvatarImage src={currentUser.avatar || "https://placehold.co/80x80"} alt={currentUser.name} />
-                    <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+                    <AvatarImage src={user.avatar || "https://placehold.co/80x80"} alt={user.name} />
+                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <input
                   type="file"
@@ -150,7 +158,7 @@ export default function EditProfilePage() {
                 </div>
             </div>
 
-            {currentUser?.role === 'helper' && (
+            {user.role === 'helper' && (
                 <div className="space-y-4 rounded-2xl bg-[#1A2D27] p-4">
                     <h3 className="font-semibold">Helper Settings</h3>
                     <div className="flex items-center justify-between">

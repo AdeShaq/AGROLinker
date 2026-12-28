@@ -35,7 +35,7 @@ export default function PostRequestPage() {
             <main className="p-4 animate-fade-in-up">
                  <div className="bg-[#1A2D27] text-white border-gray-700 rounded-2xl p-6">
                     <p className="text-gray-400 mb-6">
-                        Fill out the details below and we'll find a helper for you.
+                        Fill out the details below and we&apos;ll find a helper for you.
                     </p>
                     <PostRequestForm setDialogOpen={handleSetDialogOpen} />
                 </div>

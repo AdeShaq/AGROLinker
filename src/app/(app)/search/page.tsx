@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, type ElementType } from 'react';
 import { ArrowLeft, ListFilter, Star, Tractor, Search } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -11,10 +11,26 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppBottomNav from '@/components/app-bottom-nav';
 import { useUser } from '@/context/UserContext';
-import type { User } from '@/lib/types';
+import type { User, UserRole } from '@/lib/types';
 
+interface Job {
+    type: 'job';
+    title: string;
+    author: string;
+    price: string;
+    duration: string;
+    distance: string;
+    posted: string;
+    tags: string[];
+    icon: ElementType<{ className?: string }>;
+    iconBg: string;
+    iconColor: string;
+}
 
-const mockJobs = [
+type UserResult = User & { type: UserRole };
+type SearchResult = Job | UserResult;
+
+const mockJobs: Job[] = [
     {
         type: 'job',
         title: 'Cassava Harvesting',
@@ -75,7 +91,7 @@ const mockJobs = [
 
 const filterCategories = ["All", "Jobs", "Helpers", "Farmers", "Nearby"];
 
-const JobCard = ({ item, index }: { item: any, index: number }) => (
+const JobCard = ({ item, index }: { item: Job, index: number }) => (
     <div className="bg-[#2C3E38] rounded-2xl p-4 space-y-3 animate-fade-in-up" style={{ animationDelay: `${index * 100}ms` }}>
         <div className="flex items-start gap-4">
              <div className={`flex-shrink-0 h-10 w-10 rounded-lg flex items-center justify-center ${item.iconBg}`}>
@@ -95,7 +111,7 @@ const JobCard = ({ item, index }: { item: any, index: number }) => (
         </div>
         <div className="flex justify-between items-center">
              <div className="flex items-center gap-2">
-                {item.tags.map((tag: string) => (
+                {item.tags.map((tag) => (
                     <Badge key={tag} variant="secondary" className={`text-xs font-normal ${tag === 'Urgent' || tag === 'High Pay' ? 'bg-red-500/20 text-red-400' : 'bg-blue-500/20 text-blue-300'} border-none`}>{tag}</Badge>
                 ))}
             </div>
@@ -104,7 +120,7 @@ const JobCard = ({ item, index }: { item: any, index: number }) => (
     </div>
 );
 
-const HelperCard = ({ item, index }: { item: any, index: number }) => (
+const HelperCard = ({ item, index }: { item: User, index: number }) => (
      <div className="bg-[#2C3E38] rounded-2xl p-4 animate-fade-in-up" style={{ animationDelay: `${index * 100}ms` }}>
         <div className="flex items-start gap-4">
             <Avatar className="h-20 w-20 border-2 border-green-400">
@@ -143,20 +159,17 @@ export default function SearchPage() {
   const [activeFilter, setActiveFilter] = useState('All');
   const [searchTerm, setSearchTerm] = useState('cassava');
 
-  const userResults = users.map(user => ({
-      type: user.role, // 'farmer' or 'helper'
+  const userResults: UserResult[] = users.map(user => ({
       ...user,
+      type: user.role, // 'farmer', 'helper' or 'admin'
   }));
 
-  const allResults = [...mockJobs, ...userResults];
+  const allResults: SearchResult[] = [...mockJobs, ...userResults];
 
   const filteredResults = allResults.filter(item => {
     const term = searchTerm.toLowerCase();
-    const nameMatch = item.name?.toLowerCase().includes(term);
-    const titleMatch = item.title?.toLowerCase().includes(term);
-    const authorMatch = item.author?.toLowerCase().includes(term);
-
-    const matchesSearchTerm = nameMatch || titleMatch || authorMatch;
+    const searchableText = item.type === 'job' ? [item.title, item.author] : [item.name];
+    const matchesSearchTerm = searchableText.some(text => text.toLowerCase().includes(term));
     
     if (!matchesSearchTerm && term !== 'cassava') return false;
     
@@ -208,7 +221,7 @@ export default function SearchPage() {
 
         {/* Results Info */}
         <div className="flex justify-between items-center">
-            <p className="text-sm text-gray-400">Found {filteredResults.length} results for "{searchTerm}"</p>
+            <p className="text-sm text-gray-400">Found {filteredResults.length} results for &quot;{searchTerm}&quot;</p>
             <Button variant="ghost" className="text-green-400 h-auto p-0 text-sm">
                 <ListFilter className="h-4 w-4 mr-1" />
                 Sort

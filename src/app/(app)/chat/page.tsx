@@ -111,7 +111,7 @@ export default function MessagesPage() {
               {filteredChats.length === 0 && (
                 <div className="text-center text-gray-400 pt-10 animate-fade-in">
                     <p>No conversations found.</p>
-                    <p className="text-sm">Start a new chat using the '+' button above.</p>
+                    <p className="text-sm">Start a new chat using the &apos;+&apos; button above.</p>
                 </div>
               )}
           </div>

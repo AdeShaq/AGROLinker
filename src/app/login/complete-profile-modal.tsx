@@ -83,7 +83,7 @@ export default function CompleteProfileModal({ isOpen, onClose, onProfileComplet
                             </SelectTrigger>
                             <SelectContent className="bg-[#2C3E38] text-white border-gray-600">
                                 <SelectItem value="farmer" className="focus:bg-green-800">Farmer (I want to hire help)</SelectItem>
-                                <SelectItem value="helper" className="focus:bg-green-800">Helper (I'm looking for work)</SelectItem>
+                                <SelectItem value="helper" className="focus:bg-green-800">Helper (I&apos;m looking for work)</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>

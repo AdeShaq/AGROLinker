@@ -117,7 +117,7 @@ const OnboardingSlide2 = () => (
                     The <span className="text-red-400">Problem</span> is Real
                 </h2>
                 <p className="mt-2 max-w-sm mx-auto text-base opacity-90">
-                    Farmers struggle to find reliable workers. Workers can't find consistent farm jobs. Time and money are wasted.
+                    Farmers struggle to find reliable workers. Workers can&apos;t find consistent farm jobs. Time and money are wasted.
                 </p>
                 <div className="grid grid-cols-2 gap-4 mt-8">
                     <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4">
@@ -286,7 +286,7 @@ export default function OnboardingScreen() {
     const handleSkip = () => router.push('/login');
     const handleFinish = () => router.push('/login');
 
-    const slides = [<OnboardingSlide1 />, <OnboardingSlide2 />, <OnboardingSlide3 />, <OnboardingSlide4 />];
+    const slides = [OnboardingSlide1, OnboardingSlide2, OnboardingSlide3, OnboardingSlide4];
 
     const buttonTexts = ["Get Started", "See Our Solution", "How It Works", "Finish"];
     const showBackButton = current > 1;
@@ -295,8 +295,8 @@ export default function OnboardingScreen() {
         <div className="relative min-h-screen w-full overflow-hidden">
              <Carousel setApi={setApi} className="w-full h-full">
                 <CarouselContent>
-                    {slides.map((slide, index) => (
-                        <CarouselItem key={index}>{slide}</CarouselItem>
+                    {slides.map((Slide, index) => (
+                        <CarouselItem key={index}><Slide /></CarouselItem>
                     ))}
                 </CarouselContent>
             </Carousel>
