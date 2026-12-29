@@ -52,7 +52,7 @@ Farm work is agreed before sunrise. So the app opens on the farmer's own land, s
 | Trying it | An account first | "Look around first", no account needed |
 | Wide screens | The phone layout, stretched | Map and list side by side |
 
-Fixed along the way: the opening and sign-in photos that never loaded on the live site, figures with no source (removed), pop-ups that interrupted the first visit, and buttons that did nothing.
+Fixed along the way: pop-ups that interrupted the first visit, and buttons that did nothing.
 
 ## The first design, 2025
 
