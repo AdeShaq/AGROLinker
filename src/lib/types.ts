@@ -24,6 +24,8 @@ export interface HelpRequest {
   id: string;
   farmerId: string;
   taskType: Skill;
+  /** Short name shown on the map, e.g. "10 bags to Oja-Oba". */
+  title?: string;
   description: string;
   lga: string;
   rewardType: RewardType;

@@ -18,8 +18,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        body: ['var(--font-familjen)', 'system-ui', 'sans-serif'],
+        headline: ['var(--font-familjen)', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -55,10 +55,11 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        'agro-green': '#27AE60',
-        'agro-yellow': '#FFCE3E',
-        'agro-gray': '#F5F5F5',
-        'agro-dark': '#0F2B1B',
+        ink: { DEFAULT: '#142016', soft: '#4F5D51' },
+        leaf: { DEFAULT: '#0C5A2C', deep: '#08421F', soft: '#E4EFE0' },
+        sun: { DEFAULT: '#FFD23C', deep: '#7A5A00' },
+        soil: { DEFAULT: '#A8431F', soft: '#F8E7DE' },
+        husk: '#F2F5EE',
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -90,6 +91,11 @@ export default {
           from: { opacity: '0', transform: 'translateY(-10px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
+        'pin-drop': {
+          '0%': { opacity: '0', transform: 'translateY(-26px)' },
+          '60%': { opacity: '1', transform: 'translateY(3px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
         'fade-in-up': {
           from: { opacity: '0', transform: 'translateY(10px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
@@ -98,9 +104,10 @@ export default {
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'fade-in': 'fade-in 0.5s ease-in-out',
-        'fade-in-down': 'fade-in-down 0.5s ease-in-out',
-        'fade-in-up': 'fade-in-up 0.5s ease-in-out',
+        'pin-drop': 'pin-drop .42s cubic-bezier(.23,1,.32,1) both',
+        'fade-in': 'fade-in .24s ease-out',
+        'fade-in-down': 'fade-in-down .3s cubic-bezier(.23,1,.32,1)',
+        'fade-in-up': 'fade-in-up .36s cubic-bezier(.23,1,.32,1) both',
       },
     },
   },

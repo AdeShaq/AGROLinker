@@ -1,34 +1,30 @@
-
-import type {Metadata} from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Familjen_Grotesk } from 'next/font/google';
 import './globals.css';
-import { Toaster } from "@/components/ui/toaster"
+import { Toaster } from '@/components/ui/toaster';
 import { UserProvider } from '@/context/UserContext';
 import { RequestProvider } from '@/context/RequestContext';
 import { ChatProvider } from '@/context/ChatContext';
 
+// latin-ext carries the naira sign.
+const familjen = Familjen_Grotesk({ subsets: ['latin', 'latin-ext'], variable: '--font-familjen', display: 'swap' });
+
 export const metadata: Metadata = {
-  title: 'AgroLinker',
-  description: 'Connecting Farmers to Helpers, Instantly.',
+  metadataBase: new URL('https://agrolinker-ng.vercel.app'),
+  title: 'AgroLinker: farm hands, by first light',
+  description: 'Post a farm job and someone nearby takes it. For farmers and helpers in Nigeria.',
+  openGraph: { images: ['/og.jpg'] },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: '#2A2A1A', viewportFit: 'cover' };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
-      <body className="font-body antialiased bg-background text-foreground">
+    <html lang="en" className={familjen.variable}>
+      <body className="font-body antialiased">
         <UserProvider>
           <RequestProvider>
-            <ChatProvider>
-                {children}
-            </ChatProvider>
+            <ChatProvider>{children}</ChatProvider>
           </RequestProvider>
         </UserProvider>
         <Toaster />

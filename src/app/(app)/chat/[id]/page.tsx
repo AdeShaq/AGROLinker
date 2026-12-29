@@ -1,226 +1,112 @@
-
 'use client';
 
-import { ArrowLeft, Phone, MoreVertical, Send, Paperclip, Check, X, Briefcase } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { notFound, useParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, ArrowUp, Phone } from 'lucide-react';
+import { Person } from '@/components/person';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { useState, useEffect, useMemo } from 'react';
-import { useUser } from '@/context/UserContext';
-import type { User } from '@/lib/types';
-import { useParams, notFound } from 'next/navigation';
 import { useChat } from '@/context/ChatContext';
-import type { Message } from '@/context/ChatContext';
+import { useUser } from '@/context/UserContext';
+import { firstName, naira } from '@/lib/jobs';
+import { cn } from '@/lib/utils';
 
-const TypingIndicator = () => (
-    <div className="flex items-center space-x-1 p-2">
-        <span className="h-2 w-2 bg-green-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-        <span className="h-2 w-2 bg-green-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-        <span className="h-2 w-2 bg-green-400 rounded-full animate-bounce"></span>
-    </div>
-);
-
-const JobOfferCard = ({ onAccept, onDecline }: { onAccept: () => void; onDecline: () => void }) => (
-    <div className="bg-[#1A2D27] rounded-2xl p-4 mx-4 my-4 border border-gray-700 animate-fade-in-up">
-        <div className="flex items-center gap-3">
-            <div className="flex-shrink-0 h-10 w-10 rounded-lg flex items-center justify-center bg-green-500/20">
-                <Briefcase className="h-5 w-5 text-green-300"/>
-            </div>
-            <div className="flex-grow">
-                <h3 className="font-bold text-white">Job Offer: Cassava Harvesting</h3>
-                <p className="text-sm text-gray-300">Budget: ₦2,000</p>
-            </div>
-        </div>
-        <div className="mt-4 flex gap-3">
-            <Button onClick={onDecline} className="flex-1 bg-red-600/80 hover:bg-red-700 text-white"><X className="mr-2 h-4 w-4"/>Decline</Button>
-            <Button onClick={onAccept} className="flex-1 bg-green-600 hover:bg-green-700 text-white"><Check className="mr-2 h-4 w-4"/>Accept</Button>
-        </div>
-    </div>
-)
+const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const STARTERS = ['Are you free tomorrow at 7?', 'How much do you charge a day?', 'Can you come and see the farm first?'];
 
 export default function ChatPage() {
-    const params = useParams();
-    const { users, currentUser } = useUser();
-    const { getMessages, addMessage } = useChat();
-    
-    const [chatUser, setChatUser] = useState<User | null>(null);
-    const [inputValue, setInputValue] = useState('');
-    const [isTyping, setIsTyping] = useState(false);
-    const [showJobOffer, setShowJobOffer] = useState(true);
+  const { id } = useParams<{ id: string }>();
+  const { users, currentUser } = useUser();
+  const { getMessages, addMessage } = useChat();
+  const [text, setText] = useState('');
+  const [typing, setTyping] = useState(false);
+  const [offer, setOffer] = useState(true);
+  const end = useRef<HTMLDivElement>(null);
 
-    const chatId = useMemo(() => {
-        if (!currentUser || !chatUser) return null;
-        return [currentUser.id, chatUser.id].sort().join('--');
-    }, [currentUser, chatUser]);
+  const other = users.find(u => u.id === id);
+  if (!other) notFound();
+  const me = currentUser!;
+  const chatId = [me.id, other.id].sort().join('--');
+  const messages = getMessages(chatId);
+  const showOffer = offer && other.name === 'Amaka F.' && me.role === 'helper';
 
-    const messages = chatId ? getMessages(chatId) : [];
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [messages.length, typing]);
 
-    useEffect(() => {
-        const userId = params.id as string;
-        const user = users.find(u => u.id === userId);
-        if (user) {
-            setChatUser(user);
-        } else {
-           notFound();
-        }
-    }, [params.id, users]);
+  const say = (body: string, senderId = me.id) => addMessage(chatId, { id: `msg-${Date.now()}-${senderId}`, senderId, text: body, time: now() });
 
-    const handleSendMessage = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (inputValue.trim() === '' || !chatId || !currentUser) return;
+  const send = (body: string) => {
+    if (!body.trim()) return;
+    say(body.trim());
+    setText('');
+    // A stand-in reply until real messaging is wired up.
+    setTyping(true);
+    setTimeout(() => { setTyping(false); say('Okay, sounds good!', other.id); }, 2000);
+  };
 
-        const newMessage: Message = {
-            id: `msg-${Date.now()}`,
-            senderId: currentUser.id,
-            text: inputValue,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        };
-        addMessage(chatId, newMessage);
-        setInputValue('');
-
-        // Simulate response typing
-        setIsTyping(true);
-        setTimeout(() => {
-            setIsTyping(false);
-            if(chatUser) {
-                const responseMessage: Message = {
-                    id: `msg-${Date.now() + 1}`,
-                    senderId: chatUser.id,
-                    text: 'Okay, sounds good!',
-                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                };
-                addMessage(chatId, responseMessage);
-            }
-        }, 2000);
-    }
-
-    const addSystemMessage = (text: string) => {
-        if (!chatId) return;
-        const newMessage: Message = {
-            id: `msg-${Date.now()}`,
-            senderId: 'system',
-            text: text,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        };
-        addMessage(chatId, newMessage);
-    }
-
-    const handleAcceptOffer = () => {
-        addSystemMessage("You have accepted the job offer: Cassava Harvesting.");
-        setShowJobOffer(false);
-    }
-
-    const handleDeclineOffer = () => {
-        addSystemMessage("You have declined the job offer: Cassava Harvesting.");
-        setShowJobOffer(false);
-    }
-
-  if (!chatUser || !currentUser) {
-    return (
-         <div className="flex min-h-screen flex-col bg-[#111814] text-white items-center justify-center">
-            Loading chat...
-        </div>
-    );
-  }
-
+  const answer = (yes: boolean) => { say(`You ${yes ? 'accepted' : 'declined'} the cassava harvest`, 'system'); setOffer(false); };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#111814] text-white">
-      {/* Header */}
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-[#1A2D27] p-3 shadow-md animate-fade-in-down">
-        <div className="flex items-center gap-3">
-            <Link href="/chat">
-                <Button variant="ghost" size="icon" className="text-white flex-shrink-0">
-                    <ArrowLeft className="h-6 w-6" />
-                </Button>
-            </Link>
-            <Avatar className="h-10 w-10">
-                <AvatarImage src={chatUser.avatar || "https://placehold.co/40x40"} alt={chatUser.name} data-ai-hint="user avatar" />
-                <AvatarFallback>{chatUser.name.charAt(0)}</AvatarFallback>
-            </Avatar>
-            <div>
-                <h2 className="font-bold">{chatUser.name}</h2>
-                <p className="text-xs text-green-400">Online</p>
-            </div>
-        </div>
-        <div className="flex items-center">
-            <Button variant="ghost" size="icon"><Phone className="h-5 w-5"/></Button>
-            <Button variant="ghost" size="icon"><MoreVertical className="h-5 w-5"/></Button>
+    <div className="flex h-dvh flex-col bg-husk">
+      <header className="z-10 bg-white pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-[72px] max-w-3xl items-center gap-3 px-4">
+          <Link href="/chat" aria-label="Back to chats" className="-ml-2 grid h-11 w-11 place-items-center rounded-2xl hover:bg-ink/5 active:scale-95"><ArrowLeft className="h-6 w-6" /></Link>
+          <Person name={other.name} avatar={other.avatar} className="h-11 w-11 rounded-[14px]" />
+          <div className="min-w-0 flex-1"><h1 className="truncate text-lg font-bold leading-tight">{other.name}</h1><p className="truncate text-[15px] capitalize text-ink-soft">{other.role}, {other.lga}</p></div>
+          {other.phone && <a href={`tel:${other.phone}`} aria-label={`Call ${other.name}`} className="grid h-12 w-12 place-items-center rounded-2xl bg-leaf-soft text-leaf transition-transform active:scale-90"><Phone className="h-[22px] w-[22px]" /></a>}
         </div>
       </header>
 
-      {/* Chat Area */}
-      <main className="flex-1 space-y-4 pt-4 overflow-y-auto">
-        {chatUser.name === 'Amaka F.' && showJobOffer && <JobOfferCard onAccept={handleAcceptOffer} onDecline={handleDeclineOffer} />}
-        
-        {/* Messages */}
-        <div className="px-4 space-y-4">
-            {messages.length === 0 && (
-                <div className="text-center text-sm text-gray-500 py-10 animate-fade-in">
-                    Send a message to start the conversation.
+      <main className="flex-1 overflow-y-auto">
+        <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-end gap-2 px-4 py-5">
+          <AnimatePresence>
+            {showOffer && (
+              <motion.section key="offer" exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.18 }} className="mb-3 overflow-hidden rounded-[24px] bg-white sm:max-w-md">
+                <Image src="/land/harvesting.webp" alt="" width={900} height={622} className="h-32 w-full object-cover" />
+                <div className="p-4">
+                  <div className="flex items-baseline justify-between"><h2 className="text-lg font-bold">Cassava harvest</h2><p className="text-2xl font-bold tracking-[-0.02em]">{naira(2000)}</p></div>
+                  <p className="text-ink-soft">{firstName(other)} is asking you to come</p>
+                  <div className="mt-4 grid grid-cols-2 gap-2.5"><Button variant="outline" onClick={() => answer(false)}>Not this time</Button><Button onClick={() => answer(true)}>I’ll come</Button></div>
                 </div>
+              </motion.section>
             )}
-            {messages.map((msg) => {
-                const senderType = msg.senderId === currentUser.id ? 'me' : msg.senderId === 'system' ? 'system' : 'other';
-                return (
-                    <div key={msg.id} className={`flex flex-col animate-fade-in-up ${senderType === 'me' ? 'items-end' : senderType === 'system' ? 'items-center' : 'items-start'}`}>
-                       {senderType === 'system' ? (
-                            <div className="text-center text-xs text-gray-400 p-2 my-2 bg-black/20 rounded-lg">
-                               {msg.text}
-                            </div>
-                       ) : (
-                        <>
-                            <div className={`flex items-end gap-2 max-w-xs ${senderType === 'me' ? 'flex-row-reverse' : ''}`}>
-                            {senderType === 'other' && (
-                                <Avatar className="h-8 w-8 self-end">
-                                        <AvatarImage src={chatUser.avatar || "https://placehold.co/40x40"} alt={chatUser.name} data-ai-hint="user avatar" />
-                                        <AvatarFallback>{chatUser.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                            )}
-                                <div className={`rounded-2xl px-4 py-2 ${senderType === 'me' ? 'bg-green-600 rounded-br-none' : 'bg-[#2C3E38] rounded-bl-none'}`}>
-                                    <p className="text-sm">{msg.text}</p>
-                                </div>
-                            </div>
-                            <p className={`text-xs text-gray-500 mt-1 ${senderType === 'me' ? 'mr-2' : 'ml-10'}`}>{msg.time}</p>
-                        </>
-                       )}
-                    </div>
-                )
-            })}
-             {isTyping && (
-                <div className="flex items-end gap-2 max-w-xs animate-fade-in-up">
-                    <Avatar className="h-8 w-8 self-end">
-                        <AvatarImage src={chatUser.avatar || "https://placehold.co/40x40"} alt={chatUser.name} data-ai-hint="user avatar" />
-                        <AvatarFallback>{chatUser.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div className="bg-[#2C3E38] rounded-2xl rounded-bl-none px-4 py-2">
-                        <TypingIndicator />
-                    </div>
-                </div>
-            )}
+          </AnimatePresence>
+
+          {messages.length === 0 && (
+            <div className="my-auto text-center">
+              <p className="text-lg font-semibold">Say hello to {firstName(other)}</p>
+              <div className="mt-4 flex flex-col items-center gap-2">{STARTERS.map(s => <button key={s} onClick={() => send(s)} className="h-11 rounded-[14px] bg-white px-4 font-medium transition-transform active:scale-95">{s}</button>)}</div>
+            </div>
+          )}
+
+          {messages.map((m, i) => {
+            const mine = m.senderId === me.id;
+            if (m.senderId === 'system') return <p key={m.id} className="my-2 animate-fade-in text-center text-[15px] text-ink-soft">{m.text}</p>;
+            const last = messages[i + 1]?.senderId !== m.senderId;
+            return (
+              <motion.div key={m.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', duration: 0.32, bounce: 0.15 }} className={cn('flex max-w-[82%] flex-col', mine ? 'items-end self-end' : 'self-start')}>
+                <p className={cn('rounded-[20px] px-4 py-2.5 text-[17px] leading-snug', mine ? 'bg-leaf text-white' : 'bg-white', last && (mine ? 'rounded-br-md' : 'rounded-bl-md'))}>{m.text}</p>
+                {last && <time className="mx-2 mb-2 mt-1 text-sm text-ink-soft">{m.time}</time>}
+              </motion.div>
+            );
+          })}
+          {typing && (
+            <div role="status" className="flex h-11 w-[72px] items-center justify-center gap-1.5 self-start rounded-[20px] rounded-bl-md bg-white">
+              {[0, 1, 2].map(i => <motion.span key={i} className="h-2 w-2 rounded-full bg-leaf" animate={{ y: [0, -5, 0] }} transition={{ duration: 0.7, repeat: Infinity, delay: i * 0.12 }} />)}
+              <span className="sr-only">{firstName(other)} is typing</span>
+            </div>
+          )}
+          <div ref={end} />
         </div>
       </main>
 
-      {/* Input Footer */}
-      <footer className="sticky bottom-0 bg-[#1A2D27] p-3 animate-fade-in-up">
-        <form onSubmit={handleSendMessage} className="flex items-center gap-2">
-            <Button type="button" variant="secondary" size="icon" className="bg-[#2C3E38] rounded-full h-10 w-10">
-                <Paperclip className="h-5 w-5 text-gray-400" />
-            </Button>
-            <div className="relative flex-grow">
-                <Input 
-                    placeholder="Type a message..." 
-                    className="bg-[#2C3E38] rounded-full border-none pr-12 text-white" 
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                />
-            </div>
-             <Button type="submit" size="icon" className="bg-green-600 hover:bg-green-700 rounded-full h-10 w-10">
-                <Send className="h-5 w-5" />
-            </Button>
-        </form>
-      </footer>
+      <form onSubmit={e => { e.preventDefault(); send(text); }} className="bg-white pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto flex max-w-3xl items-center gap-2.5 px-4 py-3">
+          <input value={text} onChange={e => setText(e.target.value)} aria-label={`Message ${other.name}`} placeholder="Write a message" className="h-[52px] flex-1 rounded-[18px] bg-husk px-4 text-[17px] placeholder:text-ink-soft focus:outline-none focus:ring-4 focus:ring-leaf/15" />
+          <Button type="submit" size="icon" aria-label="Send" disabled={!text.trim()} className="h-[52px] w-[52px] rounded-[18px]"><ArrowUp className="!size-6" /></Button>
+        </div>
+      </form>
     </div>
   );
 }

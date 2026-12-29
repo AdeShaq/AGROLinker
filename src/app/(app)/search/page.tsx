@@ -1,256 +1,74 @@
-
-
 'use client';
 
-import { useState, type ElementType } from 'react';
-import { ArrowLeft, ListFilter, Star, Tractor, Search } from 'lucide-react';
-import Link from 'next/link';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import AppBottomNav from '@/components/app-bottom-nav';
+import { useMemo, useState } from 'react';
+import { Search, X } from 'lucide-react';
+import { Page } from '@/components/app-shell';
+import { HelperSheet, JobSheet } from '@/components/job-sheet';
+import { HelperRow, JobRow } from '@/components/rows';
+import { useRequest } from '@/context/RequestContext';
 import { useUser } from '@/context/UserContext';
-import type { User, UserRole } from '@/lib/types';
+import { jobTitle, taskOf } from '@/lib/jobs';
+import type { User } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
-interface Job {
-    type: 'job';
-    title: string;
-    author: string;
-    price: string;
-    duration: string;
-    distance: string;
-    posted: string;
-    tags: string[];
-    icon: ElementType<{ className?: string }>;
-    iconBg: string;
-    iconColor: string;
-}
-
-type UserResult = User & { type: UserRole };
-type SearchResult = Job | UserResult;
-
-const mockJobs: Job[] = [
-    {
-        type: 'job',
-        title: 'Cassava Harvesting',
-        author: 'Amaka F.',
-        price: '₦2,000',
-        duration: '1 day',
-        distance: '2.1km away',
-        posted: 'Posted 2h ago',
-        tags: ['Urgent', 'Experience Required'],
-        icon: Tractor,
-        iconBg: 'bg-green-300/20',
-        iconColor: 'text-green-300',
-    },
-    {
-        type: 'job',
-        title: 'Cassava Farm Preparation',
-        author: 'Chidi O.',
-        price: '₦5,000',
-        duration: '3 days',
-        distance: '5.2km away',
-        posted: 'Posted 4h ago',
-        tags: ['High Pay'],
-        icon: () => (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M14.2231 20.9998C14.4716 20.9998 14.7107 20.9095 14.8966 20.7416L20.2435 15.8231C20.4294 15.6551 20.5283 15.4225 20.5283 15.1786V4.82117C20.5283 4.57728 20.4294 4.34468 20.2435 4.1767L14.8966 3.25816C14.7107 3.09021 14.4716 3 14.2231 3H9.77685C9.5284 3 9.28929 3.09021 9.10338 3.25816L3.75652 4.1767C3.57061 4.34468 3.47168 4.57728 3.47168 4.82117V15.1786C3.47168 15.4225 3.57061 15.6551 3.75652 15.8231L9.10338 20.7416C9.28929 20.9095 9.5284 20.9998 9.77685 20.9998H14.2231Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M12 8.25V15.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M8.25 12.75L12 15.75L15.75 12.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-        ),
-        iconBg: 'bg-yellow-300/20',
-        iconColor: 'text-yellow-300',
-    },
-    {
-        type: 'job',
-        title: 'Cassava Processing Help',
-        author: 'Grace N.',
-        price: '₦1,500',
-        duration: 'Half day',
-        distance: '3.8km away',
-        posted: 'Posted 6h ago',
-        tags: ['Entry Level'],
-        icon: () => (
-             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2L12 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M12 16L12 22" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M17.6568 6.34315L13.4142 10.5858" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M10.5858 13.4142L6.34315 17.6569" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M8 12L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M22 12L16 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M17.6568 17.6569L13.4142 13.4142" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M10.5858 10.5858L6.34315 6.34315" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-        ),
-        iconBg: 'bg-purple-300/20',
-        iconColor: 'text-purple-300',
-    }
-];
-
-const filterCategories = ["All", "Jobs", "Helpers", "Farmers", "Nearby"];
-
-const JobCard = ({ item, index }: { item: Job, index: number }) => (
-    <div className="bg-[#2C3E38] rounded-2xl p-4 space-y-3 animate-fade-in-up" style={{ animationDelay: `${index * 100}ms` }}>
-        <div className="flex items-start gap-4">
-             <div className={`flex-shrink-0 h-10 w-10 rounded-lg flex items-center justify-center ${item.iconBg}`}>
-                <item.icon className={`h-5 w-5 ${item.iconColor}`} />
-            </div>
-            <div className="flex-grow">
-                <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-white">{item.title}</h3>
-                    <div className="text-right">
-                        <p className="font-bold text-lg text-green-400">{item.price}</p>
-                        <p className="text-xs text-gray-400">{item.duration}</p>
-                    </div>
-                </div>
-                 <p className="text-sm text-gray-400">by {item.author}</p>
-                 <p className="text-xs text-gray-500 mt-1">{item.distance} &bull; {item.posted}</p>
-            </div>
-        </div>
-        <div className="flex justify-between items-center">
-             <div className="flex items-center gap-2">
-                {item.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary" className={`text-xs font-normal ${tag === 'Urgent' || tag === 'High Pay' ? 'bg-red-500/20 text-red-400' : 'bg-blue-500/20 text-blue-300'} border-none`}>{tag}</Badge>
-                ))}
-            </div>
-            <Button className="bg-green-600 hover:bg-green-700 text-white rounded-lg px-6 h-9">Apply</Button>
-        </div>
-    </div>
-);
-
-const HelperCard = ({ item, index }: { item: User, index: number }) => (
-     <div className="bg-[#2C3E38] rounded-2xl p-4 animate-fade-in-up" style={{ animationDelay: `${index * 100}ms` }}>
-        <div className="flex items-start gap-4">
-            <Avatar className="h-20 w-20 border-2 border-green-400">
-                <AvatarImage src={item.avatar} alt={item.name} data-ai-hint="user avatar" />
-                <AvatarFallback>{item.name.charAt(0)}</AvatarFallback>
-            </Avatar>
-            <div className="flex-grow">
-                 <div className="flex justify-between items-start">
-                    <div>
-                        <h3 className="font-bold text-white">{item.name}</h3>
-                        <p className="text-sm text-gray-400 capitalize">{item.role}</p>
-                    </div>
-                     <div className="flex items-center gap-1 bg-yellow-400/20 text-yellow-300 px-2 py-1 rounded-md">
-                        <Star className="h-4 w-4 fill-current" />
-                        <span className="font-bold text-sm">{item.rating || 0}</span>
-                    </div>
-                </div>
-                <p className="text-xs text-gray-300 mt-2 capitalize">Skills: {item.skills?.join(', ') || 'N/A'}</p>
-            </div>
-        </div>
-         <div className="flex justify-between items-end mt-3">
-             <div className="text-xs space-y-2">
-                 <p className="text-gray-400">{item.lga} &bull; <span className="text-green-400 font-semibold">{item.isAvailable ? 'Available now' : 'Unavailable'}</span></p>
-                 <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="text-xs font-normal bg-green-500/20 text-green-300 border-none">Verified</Badge>
-                </div>
-             </div>
-              <Button className="bg-green-600 hover:bg-green-700 text-white rounded-lg px-6 h-9">Contact</Button>
-         </div>
-     </div>
-);
-
+const FILTERS = ['All', 'Jobs', 'Helpers', 'Farmers', 'Near me'] as const;
+const TRY = ['cassava', 'tractor', 'transport', 'Ilorin West'];
 
 export default function SearchPage() {
-  const { users } = useUser();
-  const [activeFilter, setActiveFilter] = useState('All');
-  const [searchTerm, setSearchTerm] = useState('cassava');
+  const { users, currentUser } = useUser();
+  const { requests } = useRequest();
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
+  const [term, setTerm] = useState('');
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [person, setPerson] = useState<User | null>(null);
 
-  const userResults: UserResult[] = users.map(user => ({
-      ...user,
-      type: user.role, // 'farmer', 'helper' or 'admin'
-  }));
-
-  const allResults: SearchResult[] = [...mockJobs, ...userResults];
-
-  const filteredResults = allResults.filter(item => {
-    const term = searchTerm.toLowerCase();
-    const searchableText = item.type === 'job' ? [item.title, item.author] : [item.name];
-    const matchesSearchTerm = searchableText.some(text => text.toLowerCase().includes(term));
-    
-    if (!matchesSearchTerm && term !== 'cassava') return false;
-    
-    if (activeFilter === 'All') return true;
-    if (activeFilter === 'Jobs') return item.type === 'job';
-    if (activeFilter === 'Helpers') return item.type === 'helper';
-    if (activeFilter === 'Farmers') return item.type === 'farmer';
-    
-    return true;
-  });
+  const { jobs, people } = useMemo(() => {
+    const q = term.trim().toLowerCase();
+    const hit = (...t: (string | undefined)[]) => t.some(x => x?.toLowerCase().includes(q));
+    const near = (lga: string) => filter !== 'Near me' || lga === currentUser?.lga;
+    return {
+      jobs: requests.filter(r => r.status === 'open' && !['Helpers', 'Farmers'].includes(filter) && near(r.lga) && hit(jobTitle(r), r.description, r.lga, taskOf(r.taskType).label)),
+      people: users.filter(u => u.name && u.role !== 'admin' && u.id !== currentUser?.id && filter !== 'Jobs' && (filter !== 'Helpers' || u.role === 'helper') && (filter !== 'Farmers' || u.role === 'farmer') && near(u.lga) && hit(u.name, u.lga, ...(u.skills ?? []))),
+    };
+  }, [term, filter, users, requests, currentUser]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#111814] pb-24 text-white">
-      {/* Header */}
-      <header className="flex items-center justify-between p-4 gap-3 sticky top-0 bg-[#1A2D27] z-10 animate-fade-in-down">
-        <Link href="/dashboard">
-          <Button variant="ghost" size="icon" className="text-white flex-shrink-0">
-              <ArrowLeft className="h-6 w-6" />
-          </Button>
-        </Link>
-        <div className="relative flex-grow">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-            <Input 
-                placeholder="Search for jobs or users..."
-                className="bg-[#2C3E38] border-none rounded-full pl-10 text-white placeholder:text-gray-400"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-            />
+    <Page title="Find" tab="Find" wide>
+      <div className="sticky top-[72px] z-10 -mx-4 bg-husk px-4 pb-3 lg:top-[96px] lg:-mx-8 lg:px-8">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-soft" />
+          <input value={term} onChange={e => setTerm(e.target.value)} type="search" enterKeyHint="search" aria-label="Search jobs, helpers and farmers" placeholder="A crop, a skill, a name, a place" className="h-14 w-full rounded-[18px] border border-ink/10 bg-white pl-12 pr-12 text-[17px] transition-[border-color,box-shadow] placeholder:text-ink-soft focus:border-leaf focus:outline-none focus:ring-4 focus:ring-leaf/15 [&::-webkit-search-cancel-button]:hidden" />
+          {term && <button onClick={() => setTerm('')} aria-label="Clear search" className="absolute right-1.5 top-1.5 grid h-11 w-11 place-items-center rounded-[14px] text-ink-soft hover:bg-husk active:scale-90"><X className="h-5 w-5" /></button>}
         </div>
-        <Button variant="ghost" size="icon" className="text-white flex-shrink-0">
-            <ListFilter className="h-6 w-6" />
-        </Button>
-      </header>
-
-      <main className="flex-1 space-y-4 p-4 animate-fade-in-up">
-        
-        {/* Filter Chips */}
-        <div className="flex space-x-2 overflow-x-auto pb-2 -mt-2">
-            {filterCategories.map((category) => (
-                <Button 
-                    key={category} 
-                    variant="secondary" 
-                    onClick={() => setActiveFilter(category)}
-                    className={`rounded-full whitespace-nowrap h-8 text-sm ${activeFilter === category ? 'bg-green-400 text-black hover:bg-green-500' : 'bg-[#2C3E38] text-white hover:bg-[#44554f]'}`}>
-                    {category}
-                </Button>
-            ))}
+        <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+          {FILTERS.map(f => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn('h-11 shrink-0 rounded-[14px] px-4 text-base font-semibold transition-[background-color,color,transform] active:scale-95', filter === f ? 'bg-leaf text-white' : 'bg-white hover:bg-leaf-soft')}>{f}</button>)}
         </div>
+      </div>
 
-        {/* Results Info */}
-        <div className="flex justify-between items-center">
-            <p className="text-sm text-gray-400">Found {filteredResults.length} results for &quot;{searchTerm}&quot;</p>
-            <Button variant="ghost" className="text-green-400 h-auto p-0 text-sm">
-                <ListFilter className="h-4 w-4 mr-1" />
-                Sort
-            </Button>
+      <p role="status" className="sr-only">{jobs.length} jobs and {people.length} people</p>
+      <div className={cn('grid gap-4 lg:gap-6', jobs.length > 0 && people.length > 0 && 'lg:grid-cols-2')}>
+        {jobs.length > 0 && (
+          <section className="self-start rounded-[24px] bg-white px-4 pt-4">
+            <h2 className="text-[21px] font-bold">Jobs <span className="font-normal text-ink-soft">{jobs.length}</span></h2>
+            <ul className="divide-y divide-ink/10">{jobs.map(r => <JobRow key={r.id} job={r} onOpen={() => setJobId(r.id)} />)}</ul>
+          </section>
+        )}
+        {people.length > 0 && (
+          <section className="self-start rounded-[24px] bg-white px-4 pt-4">
+            <h2 className="text-[21px] font-bold">People <span className="font-normal text-ink-soft">{people.length}</span></h2>
+            <ul className="divide-y divide-ink/10">{people.map(u => <HelperRow key={u.id} helper={u} onOpen={() => setPerson(u)} />)}</ul>
+          </section>
+        )}
+      </div>
+      {!jobs.length && !people.length && (
+        <div className="rounded-[24px] bg-white p-6">
+          <h2 className="text-[21px] font-bold">Nothing for “{term || filter}” yet</h2>
+          <p className="mt-1 text-ink-soft">Try a crop, a skill or an LGA.</p>
+          <div className="mt-4 flex flex-wrap gap-2">{TRY.map(t => <button key={t} onClick={() => { setTerm(t); setFilter('All'); }} className="h-11 rounded-[14px] bg-leaf-soft px-4 font-semibold text-leaf active:scale-95">{t}</button>)}</div>
         </div>
-
-        {/* Results List */}
-        <div className="space-y-4">
-            {filteredResults.map((item, index) => {
-                if (item.type === 'job') {
-                    return <JobCard key={`job-${index}`} item={item} index={index} />
-                }
-                if (item.type === 'helper' || item.type === 'farmer') {
-                    return <HelperCard key={`user-${item.id}`} item={item} index={index} />
-                }
-                return null;
-            })}
-        </div>
-
-        {/* Load More */}
-        <div className="pt-4">
-            <Button variant="outline" className="w-full bg-transparent border-gray-600 text-gray-300 hover:bg-[#2C3E38] hover:text-white">
-                Load More Results
-            </Button>
-        </div>
-
-      </main>
-
-      <AppBottomNav active="Search" />
-    </div>
+      )}
+      <JobSheet job={requests.find(r => r.id === jobId) ?? null} onClose={() => setJobId(null)} />
+      <HelperSheet helper={person} onClose={() => setPerson(null)} />
+    </Page>
   );
 }

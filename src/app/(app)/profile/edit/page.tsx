@@ -1,17 +1,19 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useUser } from '@/context/UserContext';
-import { ArrowLeft, User, Phone, MapPin, Camera } from 'lucide-react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Camera } from 'lucide-react';
+import { Page } from '@/components/app-shell';
+import { Person } from '@/components/person';
+import SquishSwitch from '@/components/reactbits/SquishSwitch';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Switch } from '@/components/ui/switch';
+import { useUser } from '@/context/UserContext';
+import { useToast } from '@/hooks/use-toast';
+import { taskOf } from '@/lib/jobs';
 import type { Skill, User as AppUser } from '@/lib/types';
-import { useRouter } from 'next/navigation';
-import { uploadProfileImage } from "@/lib/uploadProfileImage";
+import { uploadProfileImage } from '@/lib/uploadProfileImage';
+import { cn } from '@/lib/utils';
 
 export default function EditProfilePage() {
     const { currentUser } = useUser();
@@ -24,6 +26,7 @@ export default function EditProfilePage() {
 function EditProfileForm({ user }: { user: AppUser }) {
     const { updateUser, setCurrentUser } = useUser();
     const router = useRouter();
+    const { toast } = useToast();
 
     const [name, setName] = useState(user.name);
     const [phone, setPhone] = useState(user.phone);
@@ -73,117 +76,56 @@ function EditProfileForm({ user }: { user: AppUser }) {
             'image/gif'
         ];
         if (!allowedTypes.includes(file.type)) {
-            alert("Unsupported file type. Please upload a JPG, PNG, HEIC, WEBP, or GIF image.");
+            toast({ variant: 'destructive', title: 'That file won’t work', description: 'Use a JPG, PNG, HEIC, WebP or GIF photo.' });
             return;
         }
         setLoading(true);
         try {
             const url = await uploadProfileImage(file);
-            alert("Profile image updated!");
+            toast({ title: 'New photo saved' });
             setCurrentUser({ ...user, avatar: url });
             updateUser(user.id, { avatar: url });
-        } catch (err) {
-            alert("Error uploading image");
+        } catch {
+            toast({ variant: 'destructive', title: 'Your photo didn’t upload', description: 'Check your connection and try again.' });
         }
         setLoading(false);
     };
 
     return (
-    <div className="flex min-h-screen flex-col bg-[#111814] text-white">
-      <header className="sticky top-0 z-10 flex items-center justify-between bg-[#1A2D27] p-4">
-        <Link href="/profile">
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 rounded-full h-10 w-10">
-                <ArrowLeft className="h-5 w-5" />
-            </Button>
-        </Link>
-        <h1 className="text-lg font-semibold">Edit Profile</h1>
-        <div className="w-10"></div>
-      </header>
-      <main className="flex-1 p-4 space-y-6">
-        <div className="flex flex-col items-center space-y-4">
-            <div className="relative">
-                <Avatar className="h-24 w-24">
-                    <AvatarImage src={user.avatar || "https://placehold.co/80x80"} alt={user.name} />
-                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <input
-                  type="file"
-                  accept="image/*,.heic,.jpg,.jpeg,.png,.webp,.gif"
-                  capture="environment"
-                  onChange={handleFileChange}
-                  disabled={loading}
-                  style={{
-                    position: "absolute",
-                    bottom: 0,
-                    right: 0,
-                    opacity: 0,
-                    width: "2rem",
-                    height: "2rem",
-                    cursor: "pointer"
-                  }}
-                  title="Upload profile image"
-                />
-                <Button
-                  size="icon"
-                  className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full bg-green-600 hover:bg-green-700 shadow-lg"
-                  asChild
-                >
-                  <label style={{ cursor: "pointer" }}>
-                    <Camera className="h-4 w-4 text-white"/>
-                  </label>
-                </Button>
+      <Page title="Edit profile" back="/profile">
+        <form className="space-y-6 rounded-[24px] bg-white p-5" onSubmit={handleSaveChanges}>
+          <label className="flex cursor-pointer items-center gap-4 rounded-[20px] focus-within:ring-4 focus-within:ring-leaf/20">
+            <span className="relative">
+              <Person name={user.name || '?'} avatar={user.avatar} className="h-[84px] w-[84px] rounded-[26px] text-3xl" />
+              <span className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-xl border-2 border-white bg-leaf text-white"><Camera className="h-[18px] w-[18px]" /></span>
+            </span>
+            <span><b className="block text-[17px] font-semibold">{loading ? 'Uploading your photo' : 'Change photo'}</b><span className="text-[15px] text-ink-soft">People answer faster when they see a face</span></span>
+            <input type="file" accept="image/*,.heic,.jpg,.jpeg,.png,.webp,.gif" onChange={handleFileChange} disabled={loading} className="sr-only" />
+          </label>
+          {([['name', 'Full name', name, setName, 'text', 'name'], ['phone', 'Phone number', phone, setPhone, 'tel', 'tel'], ['lga', 'LGA', lga, setLga, 'text', 'address-level2']] as const).map(([id, label, value, set, type, auto]) => (
+            <div key={id}>
+              <label htmlFor={id} className="font-semibold">{label}</label>
+              <Input id={id} type={type} autoComplete={auto} value={value} onChange={e => set(e.target.value)} className="mt-2" />
             </div>
-        </div>
-        
-        <form className="space-y-4" onSubmit={handleSaveChanges}>
-            <div className="space-y-2">
-                <Label htmlFor="name" className="text-gray-400">Full Name</Label>
-                <div className="relative">
-                    <User className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                    <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1A2D27] border-gray-700 pl-10 rounded-lg text-white"/>
+          ))}
+          {user.role === 'helper' && (
+            <>
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-semibold">Free to work today</span>
+                <SquishSwitch checked={!!isAvailable} onChange={setIsAvailable} ariaLabel="Free to work today" trackColor="#C4CCC1" trackOnColor="#0C5A2C" thumbColor="#ffffff" thumbOnColor="#FFD23C" width={68} height={38} />
+              </div>
+              <div>
+                <p className="font-semibold">What are you good at?</p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {(['Transport', 'Labor', 'Harvesting', 'Planting', 'Repairs', 'Rentals'] as Skill[]).map(skill => (
+                    <button key={skill} type="button" aria-pressed={skills.includes(skill)} onClick={() => handleSkillToggle(skill)} className={cn('h-11 rounded-[14px] px-4 text-base font-semibold transition-[background-color,color,transform] active:scale-95', skills.includes(skill) ? 'bg-leaf text-white' : 'bg-husk hover:bg-leaf-soft')}>{taskOf(skill).label}</button>
+                  ))}
                 </div>
-            </div>
-            <div className="space-y-2">
-                <Label htmlFor="phone" className="text-gray-400">Phone Number</Label>
-                 <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                    <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="bg-[#1A2D27] border-gray-700 pl-10 rounded-lg text-white"/>
-                </div>
-            </div>
-            <div className="space-y-2">
-                <Label htmlFor="lga" className="text-gray-400">LGA (Location)</Label>
-                 <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                    <Input id="lga" value={lga} onChange={(e) => setLga(e.target.value)} className="bg-[#1A2D27] border-gray-700 pl-10 rounded-lg text-white"/>
-                </div>
-            </div>
-
-            {user.role === 'helper' && (
-                <div className="space-y-4 rounded-2xl bg-[#1A2D27] p-4">
-                    <h3 className="font-semibold">Helper Settings</h3>
-                    <div className="flex items-center justify-between">
-                        <Label htmlFor="availability" className="font-medium">Available for work</Label>
-                        <Switch id="availability" checked={isAvailable} onCheckedChange={setIsAvailable} />
-                    </div>
-                     <div className="space-y-2">
-                        <Label className="font-medium">Skills</Label>
-                        <div className="flex flex-wrap gap-2">
-                            {(['Transport', 'Labor', 'Repairs', 'Rentals'] as Skill[]).map(skill => (
-                                <Button key={skill} type="button" onClick={() => handleSkillToggle(skill)} variant={skills.includes(skill) ? "default" : "outline"} className={`rounded-full text-sm h-8 px-4 ${skills.includes(skill) ? 'bg-green-600 text-white' : 'border-gray-600 bg-transparent text-gray-300'}`}>
-                                    {skill}
-                                </Button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            <div className="pt-4">
-                <Button type="submit" size="lg" className="w-full bg-green-600 hover:bg-green-700 font-bold">Save Changes</Button>
-            </div>
+              </div>
+            </>
+          )}
+          <Button type="submit" size="lg" className="w-full">Save</Button>
         </form>
-
-      </main>
-    </div>
-  );
+      </Page>
+    );
 }

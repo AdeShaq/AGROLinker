@@ -1,20 +1,14 @@
 
 'use client';
 
+import Image from 'next/image';
 import React, { useState } from 'react';
 import { User as FirebaseUser } from 'firebase/auth';
 import { useUser } from '@/context/UserContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { SheetPanel } from '@/components/sheet-panel';
+import { cn } from '@/lib/utils';
 import type { UserRole } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
@@ -35,7 +29,7 @@ export default function CompleteProfileModal({ isOpen, onClose, onProfileComplet
 
     const handleSubmit = () => {
         if (!name.trim() || !role) {
-            setError('Please fill out all fields.');
+            setError('Choose a side and add your name.');
             return;
         }
         setError('');
@@ -44,10 +38,10 @@ export default function CompleteProfileModal({ isOpen, onClose, onProfileComplet
             updateUserProfile(user.uid, name, role as UserRole);
             // This now just updates the context. The redirection will be handled by the page.
             onProfileComplete();
-        } catch (e) {
+        } catch {
              toast({
-                title: "Error",
-                description: "Could not save profile. Please try again.",
+                title: "That didn’t save",
+                description: "Please try again.",
                 variant: "destructive",
             });
         } finally {
@@ -56,45 +50,19 @@ export default function CompleteProfileModal({ isOpen, onClose, onProfileComplet
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="bg-[#1A2D27] text-white border-gray-700">
-                <DialogHeader>
-                    <DialogTitle>Complete Your Profile</DialogTitle>
-                    <DialogDescription>
-                        Tell us a bit more about yourself to get started.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Full Name</Label>
-                        <Input
-                            id="name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="e.g., John Doe"
-                            className="bg-[#2C3E38] border-gray-600 text-white"
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="role">I am a...</Label>
-                         <Select onValueChange={(value) => setRole(value as UserRole)} value={role}>
-                            <SelectTrigger id="role" className="bg-[#2C3E38] border-gray-600 text-white">
-                                <SelectValue placeholder="Select your role" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-[#2C3E38] text-white border-gray-600">
-                                <SelectItem value="farmer" className="focus:bg-green-800">Farmer (I want to hire help)</SelectItem>
-                                <SelectItem value="helper" className="focus:bg-green-800">Helper (I&apos;m looking for work)</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    {error && <p className="text-sm text-red-500">{error}</p>}
-                </div>
-                <DialogFooter>
-                    <Button onClick={handleSubmit} disabled={isSubmitting} className="w-full bg-green-600 hover:bg-green-700">
-                        {isSubmitting ? 'Saving...' : 'Save and Continue'}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        <SheetPanel open={isOpen} onClose={onClose} title="Which side are you on?">
+            <div role="radiogroup" aria-label="Your side" className="mt-4 grid grid-cols-2 gap-3">
+                {([['farmer', 'I have a farm', 'I need hands', '/land/planting.webp'], ['helper', 'I work on farms', 'I need jobs', '/land/labour.webp']] as const).map(([value, label, note, image]) => (
+                    <button key={value} type="button" role="radio" aria-checked={role === value} onClick={() => setRole(value)} className={cn('overflow-hidden rounded-[22px] bg-husk text-left outline outline-0 outline-leaf transition-[outline-width,transform] active:scale-[.97]', role === value && 'outline-[3px]')}>
+                        <Image src={image} alt="" width={300} height={207} className="h-28 w-full object-cover" />
+                        <span className="block p-3.5"><b className="block text-[17px] font-bold">{label}</b><span className="text-[15px] text-ink-soft">{note}</span></span>
+                    </button>
+                ))}
+            </div>
+            <label htmlFor="name" className="mt-6 block font-semibold">Your name</label>
+            <Input id="name" autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Musa Adebayo" className="mt-2" />
+            {error && <p role="alert" className="mt-2 font-medium text-destructive">{error}</p>}
+            <Button size="lg" onClick={handleSubmit} disabled={isSubmitting} className="mt-5 w-full">{isSubmitting ? 'Saving' : 'Go to my page'}</Button>
+        </SheetPanel>
     );
 }

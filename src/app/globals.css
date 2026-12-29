@@ -1,64 +1,56 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: 'Inter', sans-serif;
-}
-
 @layer base {
+  /* One light theme: this gets read outdoors, in the sun. */
   :root {
-    --background: 150 14% 97%;
-    --foreground: 150 5% 10%;
-    --card: 150 14% 97%;
-    --card-foreground: 150 5% 10%;
-    --popover: 150 14% 97%;
-    --popover-foreground: 150 5% 10%;
-    --primary: 150 58% 41%;
-    --primary-foreground: 150 5% 95%;
-    --secondary: 150 10% 89%;
-    --secondary-foreground: 150 5% 10%;
-    --muted: 150 10% 89%;
-    --muted-foreground: 150 5% 40%;
-    --accent: 150 58% 41%;
-    --accent-foreground: 150 5% 95%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 150 10% 84%;
-    --input: 150 10% 84%;
-    --ring: 150 58% 41%;
-    --radius: 0.8rem;
+    --background: 0 0% 100%;
+    --foreground: 130 23% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 130 23% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 130 23% 10%;
+    --primary: 145 76% 20%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 104 32% 91%;
+    --secondary-foreground: 145 76% 20%;
+    --muted: 86 26% 95%;
+    --muted-foreground: 129 8% 34%;
+    --accent: 86 26% 95%;
+    --accent-foreground: 130 23% 10%;
+    --destructive: 6 72% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 129 10% 88%;
+    --input: 129 10% 84%;
+    --ring: 145 76% 20%;
+    --radius: 1rem;
   }
- 
-  .dark {
-    --background: 150 14% 7%; /* #111814 */
-    --foreground: 150 5% 98%;
-    --card: 150 10% 12%; /* #1A2D27 */
-    --card-foreground: 150 5% 98%;
-    --popover: 150 14% 7%;
-    --popover-foreground: 150 5% 98%;
-    --primary: 150 58% 51%; /* #27AE60 */
-    --primary-foreground: 150 5% 95%;
-    --secondary: 150 11% 22%; /* #2C3E38 */
-    --secondary-foreground: 150 5% 98%;
-    --muted: 150 11% 22%;
-    --muted-foreground: 150 5% 63%;
-    --accent: 150 58% 51%;
-    --accent-foreground: 150 5% 95%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 150 10% 20%;
-    --input: 150 10% 20%;
-    --ring: 150 58% 51%;
-  }
+  * { @apply border-border; }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-background text-foreground; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
+  :focus-visible { outline: 3px solid #0C5A2C; outline-offset: 2px; }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .on-land { text-shadow: 0 1px 10px rgb(16 12 6 / .55); }
+  .pb-nav { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+}
+
+/* Somebody working the rows: four drawn steps, and a slow walk along the ridge. */
+.walker {
+  aspect-ratio: 306.5 / 220;
+  background-size: 400% 100%;
+  animation: walk-step 1.15s steps(4) infinite;
+}
+.walker-path { animation: walk-along var(--walk, 38s) ease-in-out infinite alternate; }
+@keyframes walk-step { to { background-position: 133.333% 0; } }
+@keyframes walk-along { from { transform: translate(0, 0); } to { transform: translate(var(--dx, 60px), var(--dy, 9px)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .walker, .walker-path { animation: none !important; }
 }

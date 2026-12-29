@@ -1,102 +1,106 @@
-
 'use client';
 
-import {
-  Bell,
-} from 'lucide-react';
 import Link from 'next/link';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { useUser } from "@/context/UserContext";
+import { useEffect, useState } from 'react';
+import { Bell, Check } from 'lucide-react';
+import { useUser } from '@/context/UserContext';
+import { useRequest } from '@/context/RequestContext';
+import { AppNav } from '@/components/app-shell';
+import { Land, type Pin } from '@/components/land';
+import { JobSheet } from '@/components/job-sheet';
+import { Person } from '@/components/person';
+import { SheetPanel } from '@/components/sheet-panel';
+import { firstName, jobState, jobTitle, taskOf } from '@/lib/jobs';
+import type { HelpRequest } from '@/lib/types';
 import FarmerDashboard from './farmer-dashboard';
 import HelperDashboard from './helper-dashboard';
 import AdminDashboard from './admin-dashboard';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AppBottomNav from '@/components/app-bottom-nav';
-import React, { useState, useEffect } from 'react';
-import UssdModal from './ussd-modal';
+import UssdCard from './ussd-modal';
+
+const FRESH_KEY = 'agrolinker_fresh_pin';
 
 export default function DashboardPage() {
-    const { currentUser, setCurrentUser, users } = useUser();
-    const [isUssdModalOpen, setIsUssdModalOpen] = useState(false);
+  const { currentUser, setCurrentUser, users } = useUser();
+  const { requests } = useRequest();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [switching, setSwitching] = useState(false);
+  const [fresh, setFresh] = useState<string | null>(null);
 
-    useEffect(() => {
-        const hasSeenUssdModal = sessionStorage.getItem('hasSeenUssdModal');
-        if (!hasSeenUssdModal) {
-            const timer = setTimeout(() => {
-                setIsUssdModalOpen(true);
-                sessionStorage.setItem('hasSeenUssdModal', 'true');
-            }, 1000);
-            return () => clearTimeout(timer);
-        }
-    }, []);
+  // A job that was just posted drops onto the land once.
+  useEffect(() => {
+    setFresh(sessionStorage.getItem(FRESH_KEY));
+    sessionStorage.removeItem(FRESH_KEY);
+  }, []);
 
-    if (!currentUser) return null;
+  if (!currentUser) return null;
+  const farmer = currentUser.role === 'farmer';
+  const helper = currentUser.role === 'helper';
+  const resting = helper && !currentUser.isAvailable;
 
-    const handleRoleChange = (userId: string) => {
-        const user = users.find((u) => u.id === userId);
-        if (user) {
-          setCurrentUser(user);
-        }
-    };
+  const onLand = requests.filter(r => (farmer ? r.farmerId === currentUser.id : helper ? (r.status === 'open' && !resting) || (r.assignedHelperId === currentUser.id && r.status === 'accepted') : true));
+  const pins: Pin[] = onLand.map((r: HelpRequest) => ({
+    id: r.id,
+    title: jobTitle(r),
+    line: jobState(r, currentUser, users.find(u => u.id === r.assignedHelperId)),
+    state: r.status,
+    walker: r.status === 'accepted' ? taskOf(r.taskType).walker : undefined,
+    fresh: r.id === fresh,
+    onClick: () => setOpenId(r.id),
+  }));
 
-    const renderDashboard = () => {
-        switch (currentUser.role) {
-            case 'farmer':
-                return <FarmerDashboard user={currentUser} />;
-            case 'helper':
-                return <HelperDashboard user={currentUser} />;
-            case 'admin':
-                return <AdminDashboard user={currentUser} />;
-            default:
-                return <div>Select a role to see the dashboard.</div>
-        }
-    }
+  const count = pins.length;
+  const place = currentUser.lga || 'Nigeria';
+  const name = currentUser.name ? `, ${firstName(currentUser)}` : '';
+  const title = farmer ? `Your farm${name}` : helper ? (resting ? 'Rest day' : 'Work nearby') : 'Every job';
+  const line = farmer
+    ? count ? `${place}. ${count} ${count === 1 ? 'job' : 'jobs'} on your land` : `${place}. Nothing pinned yet`
+    : resting ? `${place}. Farmers can’t see you` : `${place}. ${count} ${count === 1 ? 'job' : 'jobs'} on the map`;
+
+  const panel = farmer ? <FarmerDashboard onOpenJob={setOpenId} /> : helper ? <HelperDashboard user={currentUser} onOpenJob={setOpenId} /> : <AdminDashboard onOpenJob={setOpenId} />;
 
   return (
-    <>
-    <div className="flex min-h-screen flex-col bg-[#111814] pb-24 text-white">
-      {/* Header */}
-      <header className="sticky top-0 z-10 flex items-center justify-between p-4 bg-[#1A2D27] animate-fade-in-down">
-        <div className="flex items-center gap-3">
-          <Avatar>
-            <AvatarImage src={currentUser.avatar || "https://placehold.co/40x40"} alt={currentUser.name} data-ai-hint="user avatar" />
-            <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
-          </Avatar>
-           <div>
-              <p className="text-sm text-gray-400">Welcome back,</p>
-              <h1 className="font-bold text-lg">{currentUser.name.split(' ')[0]}</h1>
-            </div>
-        </div>
-        <div className="flex items-center gap-2">
-            <Select onValueChange={handleRoleChange} defaultValue={currentUser.id}>
-                <SelectTrigger className="w-auto bg-transparent border-none text-white focus:ring-0">
-                    <SelectValue placeholder="Select a role" />
-                </SelectTrigger>
-                <SelectContent className="bg-[#2C3E38] text-white border-gray-600">
-                    {users.map(user => (
-                        <SelectItem key={user.id} value={user.id} className="focus:bg-green-800">
-                        {user.name} ({user.role})
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-            <Link href="/profile/notifications">
-              <Button variant="ghost" size="icon" className="relative text-white">
-                  <Bell className="h-6 w-6" />
-                  <span className="absolute right-1 top-1 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-[#1A2D27]"></span>
-              </Button>
-            </Link>
-        </div>
-      </header>
+    <div className="bg-white lg:flex lg:h-dvh lg:pl-24">
+      <Land pins={pins} resting={resting} className="sticky top-0 h-[60svh] min-h-[460px] lg:relative lg:h-full lg:min-h-0 lg:flex-1">
+        <header className="on-land absolute inset-x-0 top-0 flex items-start gap-3 p-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-white lg:p-8">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[30px] font-bold leading-[1.05] lg:text-[44px]">{title}</h1>
+            <p className="mt-1.5 text-base lg:text-lg">{line}</p>
+          </div>
+          <Link href="/profile/notifications" aria-label="Notifications, 2 new" className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white text-ink transition-transform active:scale-90">
+            <Bell className="h-[22px] w-[22px]" />
+            <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-soil" />
+          </Link>
+          <button onClick={() => setSwitching(true)} aria-label="See the app as someone else" className="transition-transform active:scale-90">
+            <Person name={currentUser.name || '?'} avatar={currentUser.avatar} className="border-2 border-white" />
+          </button>
+        </header>
+        {farmer && count === 0 && (
+          <Link href="/post" className="absolute left-1/2 top-[52%] -translate-x-1/2 whitespace-nowrap rounded-2xl bg-sun px-5 py-3.5 text-[17px] font-bold text-ink shadow-[0_12px_20px_-8px_rgba(26,12,4,.75)] transition-transform active:scale-95">Pin your first job</Link>
+        )}
+      </Land>
 
-      <main className="flex-1 space-y-6 p-4">
-        {renderDashboard()}
+      <main className="relative -mt-7 min-h-[46svh] rounded-t-[28px] bg-white px-5 pb-nav pt-5 lg:mt-0 lg:h-full lg:w-[440px] lg:shrink-0 lg:overflow-y-auto lg:rounded-none lg:px-7 lg:pb-8 lg:pt-8">
+        {panel}
+        <UssdCard />
       </main>
 
-      <AppBottomNav active="Home" />
+      <AppNav active="Farm" />
+      <JobSheet job={requests.find(r => r.id === openId) ?? null} onClose={() => setOpenId(null)} />
+
+      <SheetPanel open={switching} onClose={() => setSwitching(false)} title="See the app as">
+        <p className="mt-1 text-ink-soft">These are sample people, so you can try both sides.</p>
+        <ul className="mt-4">
+          {users.filter(u => u.name).map(u => (
+            <li key={u.id}>
+              <button onClick={() => { setCurrentUser(u); setSwitching(false); }} className="flex w-full items-center gap-3 rounded-[18px] p-2 text-left transition-colors hover:bg-husk active:bg-husk">
+                <Person name={u.name} avatar={u.avatar} />
+                <span className="flex-1"><b className="block font-semibold">{u.name}</b><span className="text-[15px] capitalize text-ink-soft">{u.role}, {u.lga}</span></span>
+                {u.id === currentUser.id && <Check className="mr-2 h-5 w-5 text-leaf" strokeWidth={3} />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </SheetPanel>
     </div>
-    <UssdModal isOpen={isUssdModalOpen} onClose={() => setIsUssdModalOpen(false)} />
-    </>
   );
 }
