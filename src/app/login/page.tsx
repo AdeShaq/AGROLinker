@@ -75,7 +75,7 @@ export default function LoginScreen() {
             <div className="relative min-h-screen w-full flex flex-col text-white font-body">
                 {/* Background Image */}
                 <Image
-                    src="/images/image_fx (3).jpg"
+                    src="/images/Image_fx (3).jpg"
                     alt="Farmers in a field"
                     fill
                     className="object-cover z-0 animate-fade-in"

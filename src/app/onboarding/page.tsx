@@ -49,7 +49,7 @@ const solutionItems = [
 const OnboardingSlide1 = () => (
     <div className="relative min-h-screen w-full flex flex-col text-white font-body">
         <Image
-            src="/images/image_fx.jpg"
+            src="/images/Image_fx.jpg"
             alt="Farmer working in a field"
             fill
             className="object-cover z-0"
@@ -104,7 +104,7 @@ const OnboardingSlide1 = () => (
 const OnboardingSlide2 = () => (
      <div className="relative min-h-screen w-full flex flex-col text-white font-body bg-agro-dark">
         <Image
-            src="/images/image_fx (1).jpg"
+            src="/images/Image_fx (1).jpg"
             alt="Dimly lit farm field"
             fill
             className="object-cover z-0 opacity-30"
@@ -146,7 +146,7 @@ const OnboardingSlide2 = () => (
 const OnboardingSlide3 = () => (
      <div className="relative min-h-screen w-full flex flex-col text-white font-body">
         <Image
-            src="/images/image_fx (2).jpg"
+            src="/images/Image_fx (2).jpg"
             alt="Happy farmers using the app"
             fill
             className="object-cover z-0"
