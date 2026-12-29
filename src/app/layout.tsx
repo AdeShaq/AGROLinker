@@ -8,7 +8,7 @@ import { ChatProvider } from '@/context/ChatContext';
 
 export const metadata: Metadata = {
   title: 'AgroLinker',
-  description: 'Connecting Farmers to Helpers, Instantly.',
+  description: 'Connecting farmers with local helpers for short jobs.',
 };
 
 export default function RootLayout({

@@ -25,22 +25,22 @@ const problemItems = [
 const solutionItems = [
     { 
         icon: Zap, 
-        title: "Instant Matching",
-        text: "Find skilled workers in your area within minutes, not days",
+        title: "Local Matching",
+        text: "Find workers near you by skill, location and rating",
         bgColor: "bg-green-500",
-        isNew: true
+        isNew: false
     },
     { 
         icon: ShieldCheck, 
-        title: "Verified Workers",
-        text: "All workers are verified with ratings and proven track records",
+        title: "Rated Workers",
+        text: "See ratings, reviews and past jobs before you choose",
         bgColor: "bg-yellow-500",
         isNew: false
     },
     { 
         icon: Smartphone, 
-        title: "Smart Payments",
-        text: "Secure payments via mobile money, cash, or airtime rewards",
+        title: "Flexible Payment",
+        text: "Agree on mobile money, cash or airtime for each job",
         bgColor: "bg-blue-500",
         isNew: false
     },
@@ -93,7 +93,7 @@ const OnboardingSlide1 = () => (
                         <div className="p-3 bg-white/10 rounded-2xl backdrop-blur-sm">
                             <ShieldCheck className="h-6 w-6"/>
                         </div>
-                        <span className="text-xs font-semibold">Secure Pay</span>
+                        <span className="text-xs font-semibold">Flexible Pay</span>
                     </div>
                 </div>
             </footer>
@@ -119,16 +119,6 @@ const OnboardingSlide2 = () => (
                 <p className="mt-2 max-w-sm mx-auto text-base opacity-90">
                     Farmers struggle to find reliable workers. Workers can&apos;t find consistent farm jobs. Time and money are wasted.
                 </p>
-                <div className="grid grid-cols-2 gap-4 mt-8">
-                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4">
-                        <p className="text-4xl font-bold text-red-400">70%</p>
-                        <p className="text-sm">Farmers struggle to find workers</p>
-                    </div>
-                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4">
-                         <p className="text-4xl font-bold text-red-400">60%</p>
-                         <p className="text-sm">Workers lack steady farm jobs</p>
-                    </div>
-                </div>
                 <div className="space-y-3 mt-8 text-left">
                     {problemItems.map((item, index) => (
                          <div key={index} className="flex items-center gap-4 bg-white/10 backdrop-blur-sm rounded-full p-3 px-5">
@@ -156,7 +146,7 @@ const OnboardingSlide3 = () => (
         <div className="relative z-20 flex flex-col flex-grow p-6 h-full">
             <main className="flex-grow flex flex-col justify-center text-center pt-8">
                 <h2 className="text-3xl font-bold leading-tight">
-                    The <span className="text-green-400">smart platform</span> that instantly connects farmers with skilled workers
+                    The <span className="text-green-400">smart platform</span> that connects farmers with skilled workers
                 </h2>
                 <p className="mt-2 max-w-sm mx-auto text-base opacity-90">
                    in their community.
@@ -164,18 +154,18 @@ const OnboardingSlide3 = () => (
                 <div className="bg-green-400/20 backdrop-blur-sm rounded-2xl p-4 mt-6">
                     <div className="flex justify-around">
                         <div className="text-center">
-                            <p className="text-2xl font-bold text-yellow-300">2min</p>
-                            <p className="text-xs">Average match time</p>
+                            <p className="text-2xl font-bold text-yellow-300">Skill</p>
+                            <p className="text-xs">What they do</p>
                         </div>
                          <div className="border-l border-white/20"></div>
                         <div className="text-center">
-                            <p className="text-2xl font-bold text-yellow-300">98%</p>
-                            <p className="text-xs">Success rate</p>
+                            <p className="text-2xl font-bold text-yellow-300">Area</p>
+                            <p className="text-xs">Where they are</p>
                         </div>
                          <div className="border-l border-white/20"></div>
                         <div className="text-center">
-                             <p className="text-2xl font-bold text-yellow-300">5K+</p>
-                             <p className="text-xs">Active users</p>
+                             <p className="text-2xl font-bold text-yellow-300">Rating</p>
+                             <p className="text-xs">How they did</p>
                         </div>
                     </div>
                 </div>
@@ -189,7 +179,7 @@ const OnboardingSlide3 = () => (
                                 <div className="flex items-center gap-2">
                                    <h3 className="font-bold">{item.title}</h3>
                                    {item.isNew && <Badge className="bg-green-500 text-white text-[10px] h-5">NEW</Badge>}
-                                   {item.title === "Verified Workers" && <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />}
+                                   {item.title === "Rated Workers" && <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />}
                                 </div>
                                 <p className="text-sm opacity-90">{item.text}</p>
                             </div>
@@ -243,16 +233,16 @@ const OnboardingSlide4 = () => (
                             <div className="bg-white text-blue-600 rounded-2xl p-3">
                                 <RadioTower className="h-8 w-8" />
                             </div>
-                            <div>
-                                <h2 className="text-lg font-bold">Smart Matching</h2>
-                                <p className="text-sm opacity-90 mt-1">Our AI instantly finds nearby workers with the right skills and sends notifications</p>
-                                 <div className="bg-green-400/30 backdrop-blur-sm rounded-xl p-2.5 mt-3 flex items-center justify-between">
+                            <div className="min-w-0">
+                                <h2 className="text-lg font-bold">Find a Match</h2>
+                                <p className="text-sm opacity-90 mt-1">Browse nearby workers with the right skills and message the one you want</p>
+                                 <div className="bg-green-400/30 backdrop-blur-sm rounded-xl p-2.5 mt-3 flex flex-wrap items-center justify-between gap-x-2">
                                     <div className="flex items-center gap-2">
                                         <Zap className="h-4 w-4 text-green-300"/>
                                         <span className="font-bold">5 workers</span>
                                         <span className="text-xs">found</span>
                                     </div>
-                                    <span className="text-xs font-semibold text-yellow-300">2 min ago</span>
+                                    <span className="text-xs font-semibold text-yellow-300">Example</span>
                                 </div>
                             </div>
                          </div>

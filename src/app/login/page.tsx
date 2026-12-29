@@ -148,7 +148,7 @@ export default function LoginScreen() {
                         </div>
 
                         <p className="mt-8 text-sm opacity-80">
-                            Join thousands of farmers and workers <br/> across Nigeria 🇳🇬
+                            Connecting farmers with local helpers <br/> across Nigeria 🇳🇬
                         </p>
                     </main>
                 </div>
